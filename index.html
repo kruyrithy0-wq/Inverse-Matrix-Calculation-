@@ -1,0 +1,471 @@
+<!DOCTYPE html>
+<html lang="km">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ម៉ាស៊ីនគណនាម៉ាទ្រីសច្រាស (1x1 ដល់ 7x7)</title>
+    <style>
+        :root {
+            --bg-color: #f4f6f9;
+            --card-bg: #ffffff;
+            --primary-color: #4f46e5;
+            --primary-hover: #4338ca;
+            --text-color: #1f2937;
+            --border-color: #d1d5db;
+        }
+
+        body {
+            font-family: 'Kantumruy Pro', 'Khmer OS Battambang', system-ui, -apple-system, BlinkMacSystemFont, sans-serif;
+            background-color: var(--bg-color);
+            color: var(--text-color);
+            margin: 0;
+            padding: 20px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+        }
+
+        .container {
+            background-color: var(--card-bg);
+            padding: 30px;
+            border-radius: 12px;
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06);
+            width: 100%;
+            max-width: 800px;
+        }
+
+        h1 {
+            margin-top: 0;
+            font-size: 24px;
+            text-align: center;
+            color: #111827;
+        }
+
+        .controls {
+            display: flex;
+            gap: 15px;
+            align-items: center;
+            margin-bottom: 25px;
+            justify-content: center;
+            flex-wrap: wrap;
+        }
+
+        label {
+            font-weight: 600;
+        }
+
+        select, button {
+            padding: 8px 16px;
+            border-radius: 6px;
+            border: 1px solid var(--border-color);
+            font-size: 16px;
+            outline: none;
+            font-family: inherit;
+        }
+
+        select:focus {
+            border-color: var(--primary-color);
+        }
+
+        button {
+            background-color: var(--primary-color);
+            color: white;
+            border: none;
+            cursor: pointer;
+            font-weight: 500;
+            transition: background-color 0.2s;
+        }
+
+        button:hover {
+            background-color: var(--primary-hover);
+        }
+
+        .matrix-container {
+            display: grid;
+            gap: 8px;
+            margin: 20px auto;
+            max-width: fit-content;
+            padding: 15px;
+            border-left: 3px solid var(--text-color);
+            border-right: 3px solid var(--text-color);
+            border-radius: 6px;
+        }
+
+        .matrix-input {
+            width: 60px;
+            height: 40px;
+            text-align: center;
+            font-size: 16px;
+            border: 1px solid var(--border-color);
+            border-radius: 4px;
+        }
+
+        .matrix-input:focus {
+            border-color: var(--primary-color);
+            box-shadow: 0 0 0 2px rgba(79, 70, 229, 0.2);
+        }
+
+        .result-section {
+            margin-top: 30px;
+            border-top: 1px solid var(--border-color);
+            padding-top: 20px;
+        }
+
+        .message {
+            font-weight: 600;
+            text-align: center;
+            margin-bottom: 15px;
+        }
+
+        .error { color: #dc2626; }
+        .success { color: #16a34a; }
+
+        .matrix-output-grid {
+            display: grid;
+            gap: 8px;
+            margin: 20px auto;
+            max-width: fit-content;
+            padding: 15px;
+            border-left: 3px solid #16a34a;
+            border-right: 3px solid #16a34a;
+            border-radius: 6px;
+        }
+
+        .matrix-cell-out {
+            width: 75px;
+            height: 40px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background-color: #f9fafb;
+            border: 1px solid #e5e7eb;
+            border-radius: 4px;
+            font-size: 14px;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+        }
+
+        /* Screenshot Inspired Styles */
+        .explanation-title {
+            margin-top: 30px;
+            font-size: 18px;
+            font-weight: bold;
+            color: #1e3a8a;
+            border-bottom: 2px solid #e2e8f0;
+            padding-bottom: 8px;
+        }
+
+        .step-container {
+            display: flex;
+            gap: 15px;
+            margin-bottom: 25px;
+            align-items: flex-start;
+        }
+
+        .step-badge {
+            background-color: #065f46;
+            color: #a7f3d0;
+            width: 28px;
+            height: 28px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+            font-size: 14px;
+            flex-shrink: 0;
+            margin-top: 2px;
+        }
+
+        .step-content {
+            flex-grow: 1;
+        }
+
+        .step-text {
+            font-size: 15px;
+            font-weight: 500;
+            margin-bottom: 10px;
+            color: #0f172a;
+        }
+
+        .augmented-matrix-display {
+            display: inline-grid;
+            gap: 6px;
+            padding: 12px;
+            background-color: #111827; /* Dark background similar to screenshot */
+            border-radius: 6px;
+            color: #9ca3af;
+        }
+
+        .cell-element {
+            width: 55px;
+            height: 35px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 13px;
+            font-family: monospace;
+        }
+
+        .cell-element.identity-part {
+            color: #34d399; /* Green tint for Identity matrix part */
+        }
+
+        .cell-element.separator {
+            width: 15px;
+            border-left: 1px dashed #4b5563;
+            height: 35px;
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <h1>ម៉ាស៊ីនគណនាម៉ាទ្រីសច្រាស</h1>
+    
+    <div class="controls">
+        <label for="matrix-size">ទំហំម៉ាទ្រីស (N x N):</label>
+        <select id="matrix-size">
+            <option value="1">1 x 1</option>
+            <option value="2">2 x 2</option>
+            <option value="3" selected>3 x 3</option>
+            <option value="4">4 x 4</option>
+            <option value="5">5 x 5</option>
+            <option value="6">6 x 6</option>
+            <option value="7">7 x 7</option>
+        </select>
+        <button id="btn-clear">លុបទិន្នន័យ</button>
+        <button id="btn-calculate">គណនាម៉ាទ្រីសច្រាស</button>
+    </div>
+
+    <div id="matrix-input-area" class="matrix-container"></div>
+
+    <div class="result-section">
+        <div id="output-message" class="message"></div>
+        <div id="matrix-output-area"></div>
+        <div id="explanation-area"></div>
+    </div>
+</div>
+
+<script>
+    const sizeSelect = document.getElementById('matrix-size');
+    const inputArea = document.getElementById('matrix-input-area');
+    const outputArea = document.getElementById('matrix-output-area');
+    const explanationArea = document.getElementById('explanation-area');
+    const outputMessage = document.getElementById('output-message');
+    const btnCalculate = document.getElementById('btn-calculate');
+    const btnClear = document.getElementById('btn-clear');
+
+    // Convert numbers to Khmer numerals for circled steps if needed, or stick to Khmer text layout
+    const khmerNumbers = ["០", "១", "២", "៣", "៤", "៥", "៦", "៧", "៨", "៩"];
+
+    function generateInputGrid() {
+        const n = parseInt(sizeSelect.value);
+        inputArea.innerHTML = '';
+        inputArea.style.gridTemplateColumns = `repeat(${n}, 1fr)`;
+        
+        for (let i = 0; i < n * n; i++) {
+            const input = document.createElement('input');
+            input.type = 'number';
+            input.className = 'matrix-input';
+            input.value = '0';
+            input.step = 'any';
+            inputArea.appendChild(input);
+        }
+        clearOutput();
+    }
+
+    function clearOutput() {
+        outputArea.innerHTML = '';
+        outputMessage.innerHTML = '';
+        explanationArea.innerHTML = '';
+        outputMessage.className = 'message';
+    }
+
+    function getMatrixValues(n) {
+        const inputs = document.querySelectorAll('.matrix-input');
+        const matrix = [];
+        let index = 0;
+        for (let i = 0; i < n; i++) {
+            const row = [];
+            for (let j = 0; j < n; j++) {
+                row.push(parseFloat(inputs[index++].value) || 0);
+            }
+            matrix.push(row);
+        }
+        return matrix;
+    }
+
+    function getDeterminant(m) {
+        if (m.length === 1) return m[0][0];
+        if (m.length === 2) return m[0][0] * m[1][1] - m[0][1] * m[1][0];
+        
+        let det = 0;
+        for (let j = 0; j < m.length; j++) {
+            det += Math.pow(-1, j) * m[0][j] * getDeterminant(getMinor(m, 0, j));
+        }
+        return det;
+    }
+
+    function getMinor(m, row, col) {
+        return m
+            .filter((_, r) => r !== row)
+            .map(r => r.filter((_, c) => c !== col));
+    }
+
+    function deepClone(arr) {
+        return arr.map(row => [...row]);
+    }
+
+    function displayInverse() {
+        const n = parseInt(sizeSelect.value);
+        const matrix = getMatrixValues(n);
+        const det = getDeterminant(matrix);
+        
+        if (det === 0) {
+            outputMessage.textContent = "ម៉ាទ្រីសនេះជា ម៉ាទ្រីសសឹង្គូលែ (ដេទែមីណង់ស្មើ 0) ដូចនេះមិនអាចរកម៉ាទ្រីសច្រាសបានទេ។";
+            outputMessage.className = "message error";
+            outputArea.innerHTML = '';
+            explanationArea.innerHTML = `
+                <div style="background-color: #fef2f2; padding: 15px; border-radius: 8px; border-left: 4px solid #dc2626; margin-top: 20px;">
+                    <strong style="color: #991b1b;">លទ្ធផល៖</strong> ដេទែមីណង់ស្មើ ០ នាំឱ្យប្រភាគ 1/det(A) មិនអាចកំណត់បាន។ ប្រព័ន្ធ Gauss-Jordan Elimination មិនអាចបំប្លែងផ្នែកខាងឆ្វេងឱ្យទៅជាម៉ាទ្រីសឯកតា (Identity Matrix) បានឡើយ។
+                </div>`;
+            return;
+        }
+
+        // Initialize Augmented Matrix [A | I]
+        let aug = [];
+        for (let i = 0; i < n; i++) {
+            let row = [...matrix[i]];
+            let identityRow = Array(n).fill(0);
+            identityRow[i] = 1;
+            aug.push([...row, ...identityRow]);
+        }
+
+        let steps = [];
+        steps.push({
+            text: `ម៉ាទ្រីសរួម [A | I] ចំនួន ${n}×${n*2} ត្រូវបានបង្កើត ដោយភ្ជាប់ម៉ាទ្រីសអត្តសញ្ញាណ (Identity) នៅខាងស្តាំម៉ាទ្រីស A។`,
+            matrixState: deepClone(aug)
+        });
+
+        // Gauss-Jordan Elimination Process with Step Recording
+        for (let i = 0; i < n; i++) {
+            // 1. Partial Pivoting (Find max value in current column)
+            let maxRow = i;
+            for (let r = i + 1; r < n; r++) {
+                if (Math.abs(aug[r][i]) > Math.abs(aug[maxRow][i])) {
+                    maxRow = r;
+                }
+            }
+
+            if (maxRow !== i) {
+                let temp = aug[i];
+                aug[i] = aug[maxRow];
+                aug[maxRow] = temp;
+                steps.push({
+                    text: `ដូរជួរដេកទី ${i + 1} ជាមួយជួរដេកទី ${maxRow + 1} ព្រោះជួរឈរ pivot ត្រូវការតម្លៃខុសពី 0 ដែលមានទំហំបំផុត។`,
+                    matrixState: deepClone(aug)
+                });
+            }
+
+            // 2. Scale pivot element to 1
+            let pivotVal = aug[i][i];
+            if (Math.abs(pivotVal - 1) > 1e-9 && Math.abs(pivotVal) > 1e-9) {
+                for (let c = 0; c < n * 2; c++) {
+                    aug[i][c] /= pivotVal;
+                }
+                steps.push({
+                    text: `ចែកជួរដេកទី ${i + 1} ដោយ ${Number(pivotVal.toFixed(4))} ដើម្បីធ្វើឱ្យតម្លៃ pivot នៅជួរឈរទី ${i + 1} ស្មើនឹង ១។`,
+                    matrixState: deepClone(aug)
+                });
+            }
+
+            // 3. Eliminate other rows to create zeros in pivot column
+            for (let r = 0; r < n; r++) {
+                if (r !== i) {
+                    let factor = aug[r][i];
+                    if (Math.abs(factor) > 1e-9) {
+                        for (let c = 0; c < n * 2; c++) {
+                            aug[r][c] -= factor * aug[i][c];
+                        }
+                        steps.push({
+                            text: `ជួរដេកទី ${r + 1} = ជួរដេកទី ${r + 1} - (${Number(factor.toFixed(4))}) × ជួរដេកទី ${i + 1} — ដើម្បីធ្វើឱ្យលេខនៅជួរឈរទី ${i + 1} របស់ជួរដេកនេះក្លាយជា ០។`,
+                            matrixState: deepClone(aug)
+                        });
+                    }
+                }
+            }
+        }
+
+        // Render Final Inverse Matrix Output
+        outputMessage.textContent = `រកឃើញម៉ាទ្រីសច្រាស! (ដេទែមីណង់ = ${Number(det.toFixed(4))})`;
+        outputMessage.className = "message success";
+
+        const gridOut = document.createElement('div');
+        gridOut.className = 'matrix-output-grid';
+        gridOut.style.gridTemplateColumns = `repeat(${n}, 1fr)`;
+
+        for (let i = 0; i < n; i++) {
+            for (let j = 0; j < n; j++) {
+                const cell = document.createElement('div');
+                cell.className = 'matrix-cell-out';
+                const val = aug[i][j + n]; // Inverse is on the right side of augmented matrix
+                cell.textContent = Number(val.toFixed(4));
+                cell.title = val; 
+                gridOut.appendChild(cell);
+            }
+        }
+        outputArea.innerHTML = '';
+        outputArea.appendChild(gridOut);
+
+        // Render Screenshot-Styled Step-by-Step Explanation
+        let expHTML = `<div class="explanation-title">សេចក្តីពន្យល់ជំហាននីមួយៗ (Gauss-Jordan Elimination)</div><div style="margin-top:15px;">`;
+        
+        steps.forEach((step, index) => {
+            expHTML += `
+                <div class="step-container">
+                    <div class="step-badge">${index + 1}</div>
+                    <div class="step-content">
+                        <div class="step-text">${step.text}</div>
+                        <div class="augmented-matrix-display" style="grid-template-columns: repeat(${n}, 55px) 15px repeat(${n}, 55px);">
+            `;
+
+            // Build grid cells row by row
+            for (let r = 0; r < n; r++) {
+                // Left Matrix Part (A turned into Identity)
+                for (let c = 0; c < n; c++) {
+                    let val = Number(step.matrixState[r][c].toFixed(4));
+                    expHTML += `<div class="cell-element">${val}</div>`;
+                }
+                
+                // Visual Divider |
+                expHTML += `<div class="cell-element separator"></div>`;
+
+                // Right Matrix Part (Identity turned into Inverse)
+                for (let c = n; c < n * 2; c++) {
+                    let val = Number(step.matrixState[r][c].toFixed(4));
+                    expHTML += `<div class="cell-element identity-part">${val}</div>`;
+                }
+            }
+
+            expHTML += `</div></div></div>`;
+        });
+
+        expHTML += `</div>`;
+        explanationArea.innerHTML = expHTML;
+    }
+
+    sizeSelect.addEventListener('change', generateInputGrid);
+    btnCalculate.addEventListener('click', displayInverse);
+    btnClear.addEventListener('click', () => {
+        const inputs = document.querySelectorAll('.matrix-input');
+        inputs.forEach(input => input.value = '0');
+        clearOutput();
+    });
+
+    generateInputGrid();
+</script>
+</body>
+</html>
